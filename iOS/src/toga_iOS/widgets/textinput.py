@@ -1,8 +1,11 @@
+from ctypes import c_long
+
 from rubicon.objc import (
     SEL,
     CGSize,
     objc_method,
     objc_property,
+    send_message,
 )
 from travertino.size import at_least
 
@@ -20,6 +23,7 @@ from toga_iOS.libs import (
     UILabel,
     UITextBorderStyle,
     UITextField,
+    UITextSpellCheckingType,
 )
 from toga_iOS.widgets.base import DismissableWidget
 
@@ -113,6 +117,22 @@ class TextInput(DismissableWidget):
                 trailing_constraint,
                 center_y_constraint,
             ]
+        )
+
+    def set_smart_quotes(self, value):
+        # UITextInputTraits: No = 1, Yes = 2.
+        self.native.smartQuotesType = 2 if value else 1
+        self.native.smartDashesType = 2 if value else 1
+
+    def set_spell_checking(self, value):
+        # UIKit input-trait properties are not exposed to Rubicon (see Rubicon#96).
+        spelling = UITextSpellCheckingType.Yes if value else UITextSpellCheckingType.No
+        send_message(
+            self.native,
+            "setSpellCheckingType:",
+            spelling.value,
+            restype=None,
+            argtypes=[c_long],
         )
 
     def get_readonly(self):

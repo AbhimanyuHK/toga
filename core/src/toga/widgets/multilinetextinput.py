@@ -26,6 +26,8 @@ class MultilineTextInput(Widget):
         readonly: bool = False,
         placeholder: str | None = None,
         on_change: toga.widgets.multilinetextinput.OnChangeHandler | None = None,
+        smart_quotes: bool = True,
+        spell_checking: bool = True,
         **kwargs,
     ):
         """Create a new multi-line text input widget.
@@ -39,6 +41,10 @@ class MultilineTextInput(Widget):
             there is no user content to display.
         :param on_change: A handler that will be invoked when the value of
             the widget changes.
+        :param spell_checking: Whether to enable spell checking, if supported by the
+            platform.
+        :param smart_quotes: Should typographic smart quotes be
+            substituted while typing?
         :param kwargs: Initial [Pack](/reference/api/style/pack.md) style properties.
             These override matching properties on the `style` argument.
         """
@@ -50,12 +56,40 @@ class MultilineTextInput(Widget):
         self.value = value
 
         # Set all the properties
+        self.spell_checking = spell_checking
         self.readonly = readonly
         self.placeholder = placeholder
+        self.smart_quotes = smart_quotes
         self.on_change = on_change
 
     def _create(self) -> Any:
         return self.factory.MultilineTextInput(interface=self)
+
+    @property
+    def spell_checking(self) -> bool:
+        """Whether spell checking is requested (`True` by default)."""
+        return self._spell_checking
+
+    @spell_checking.setter
+    def spell_checking(self, value: object) -> None:
+        self._spell_checking = bool(value)
+        if hasattr(self._impl, "set_spell_checking"):
+            self._impl.set_spell_checking(self._spell_checking)
+
+    @property
+    def smart_quotes(self) -> bool:
+        """Should typographic smart quotes be substituted while typing?
+
+        Platforms that do not support automatic quote substitution will ignore this
+        setting.
+        """
+        return self._smart_quotes
+
+    @smart_quotes.setter
+    def smart_quotes(self, value: object) -> None:
+        self._smart_quotes = bool(value)
+        if hasattr(self._impl, "set_smart_quotes"):
+            self._impl.set_smart_quotes(self._smart_quotes)
 
     @property
     def placeholder(self) -> str:
